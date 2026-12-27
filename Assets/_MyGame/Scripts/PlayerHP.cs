@@ -1,0 +1,56 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PlayerHP : MonoBehaviour
+{
+    [SerializeField, Header("HPアイコン")]
+    private GameObject _playerIcon;
+
+    private Player _player;
+    private int _beforeHP;
+
+    void Start()
+    {
+        _player = FindObjectOfType<Player>();
+
+        if (_player == null)
+        {
+            Debug.LogError("PlayerHP : Playerが見つかりません。");
+            return;
+        }
+
+        _beforeHP = _player.GetHP();
+        _CreateHPIcon();
+    }
+
+    private void _CreateHPIcon()
+    {
+        for (int i = 0; i < _player.GetHP(); i++)
+        {
+            GameObject _playerHPObj = Instantiate(_playerIcon);
+            _playerHPObj.transform.SetParent(transform, false);
+        }
+    }
+
+    void Update()
+    {
+        _ShowHPIcon();
+    }
+
+    private void _ShowHPIcon()
+    {
+        if (_player == null) return;
+        if (_beforeHP == _player.GetHP()) return;
+
+        Image[] icons = transform.GetComponentsInChildren<Image>();
+
+        for (int i = 0; i < icons.Length; i++)
+        {
+            icons[i].gameObject.SetActive(i < _player.GetHP());
+        }
+
+        _beforeHP = _player.GetHP();
+    }
+}
